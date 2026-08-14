@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Builder — AI Resume & Portfolio Builder</title>
+  <style>
+    :root {
+      --primary: #1e40af; --accent: #3b82f6; --violet: #7c3aed;
+      --bg: #0f172a; --surface: #1e293b; --card: #334155;
+      --border: #475569; --text: #f1f5f9; --muted: #94a3b8;
+      --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system,'Segoe UI',system-ui,sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Layout */
+    .app-layout { display: grid; grid-template-columns: 340px 1fr; min-height: 100vh; }
+    .sidebar { background: var(--surface); border-right: 1px solid var(--border)80; overflow-y: auto; max-height: 100vh; position: sticky; top: 0; }
+    .main-panel { background: var(--bg); overflow-y: auto; max-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar-header { padding: 18px 20px; border-bottom: 1px solid var(--border)60; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--surface); z-index: 10; }
+    .sidebar-logo { font-weight: 800; font-size: 1.0em; display: flex; align-items: center; gap: 8px; }
+    .logo-dot { width: 28px; height: 28px; background: linear-gradient(135deg,var(--accent),var(--violet)); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 0.85em; }
+
+    /* Tabs */
+    .tabs { display: flex; padding: 10px 16px; gap: 6px; overflow-x: auto; border-bottom: 1px solid var(--border)60; background: var(--surface); position: sticky; top: 57px; z-index: 9; }
+    .tabs::-webkit-scrollbar { height: 3px; }
+    .tab-btn { padding: 7px 14px; border-radius: 7px; border: none; background: transparent; color: var(--muted); font-size: 0.8em; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+    .tab-btn.active { background: var(--accent); color: white; }
+    .tab-btn:hover:not(.active) { background: var(--card); color: var(--text); }
+
+    /* Form panels */
+    .form-panel { display: none; padding: 20px; animation: fadeIn 0.3s ease; }
+    .form-panel.active { display: block; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+    /* Form elements */
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 0.8em; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; background: var(--card); border: 1.5px solid var(--border)60;
+      border-radius: 8px; padding: 10px 13px; color: var(--text); font-size: 0.88em;
+      font-family: inherit; outline: none; transition: border-color 0.2s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--muted); }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .form-select { cursor: pointer; }
+    .form-select option { background: var(--card); }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Tags input */
+    .tags-container { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--card); border: 1.5px solid var(--border)60; border-radius: 8px; min-height: 44px; cursor: text; }
+    .tags-container:focus-within { border-color: var(--accent); }
+    .tag-item { background: var(--accent)25; border: 1px solid var(--accent)50; color: var(--accent); padding: 3px 10px; border-radius: 12px; font-size: 0.78em; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+    .tag-item button { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.9em; padding: 0; line-height: 1; }
+    .tag-input { border: none; background: transparent; color: var(--text); font-size: 0.85em; outline: none; flex: 1; min-width: 100px; }
+
+    /* Experience / Project items */
+    .dynamic-item { background: var(--bg); border: 1px solid var(--border)60; border-radius: 10px; padding: 14px; margin-bottom: 12px; position: relative; }
+    .dynamic-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .dynamic-item-title { font-size: 0.88em; font-weight: 700; color: var(--accent); }
+    .remove-btn { background: var(--danger)20; border: 1px solid var(--danger)40; color: var(--danger); padding: 3px 8px; border-radius: 6px; font-size: 0.75em; cursor: pointer; transition: all 0.2s; }
+    .remove-btn:hover { background: var(--danger); color: white; }
+    .add-btn { width: 100%; padding: 10px; border: 1.5px dashed var(--border); border-radius: 8px; background: transparent; color: var(--muted); font-size: 0.85em; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .add-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent)08; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 0.88em; cursor: pointer; transition: all 0.25s; border: none; }
+    .btn-primary { background: linear-gradient(135deg,var(--accent),var(--violet)); color: white; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px var(--accent)35; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { transform: translateY(-1px); box-shadow: 0 6px 16px var(--success)35; }
+    .btn-sm { padding: 7px 14px; font-size: 0.8em; }
+    .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* Main Panel */
+    .main-header { padding: 16px 24px; border-bottom: 1px solid var(--border)60; display: flex; align-items: center; justify-content: space-between; background: var(--surface); position: sticky; top: 0; z-index: 10; }
+    .main-title { font-size: 0.95em; font-weight: 700; }
+    .main-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* AI Status Badge */
+    .ai-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 0.78em; font-weight: 600; }
+    .ai-status.active { background: var(--success)15; border: 1px solid var(--success)40; color: var(--success); }
+    .ai-status.inactive { background: var(--warning)15; border: 1px solid var(--warning)40; color: var(--warning); }
+
+    /* Preview area */
+    .preview-area { padding: 24px; }
+    .preview-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .preview-tab { padding: 8px 18px; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); font-size: 0.85em; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .preview-tab.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+    /* Score Card */
+    .score-card { background: var(--surface); border: 1px solid var(--border)80; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .score-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .score-num { font-size: 2.8em; font-weight: 900; color: var(--accent); line-height: 1; }
+    .score-grade { font-size: 1.2em; font-weight: 800; }
+    .score-bar { background: var(--card); border-radius: 6px; height: 8px; margin-bottom: 16px; overflow: hidden; }
+    .score-bar-fill { height: 100%; background: linear-gradient(90deg,var(--accent),var(--violet)); border-radius: 6px; transition: width 1s ease; }
+    .score-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; font-size: 0.83em; color: var(--muted); }
+
+    /* Resume Frame */
+    .resume-frame { background: white; border-radius: 12px; overflow: hidden; border: 1px solid var(--border)40; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+    #resumeIframe { width: 100%; height: 900px; border: none; }
+
+    /* Loading State */
+    .loading-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(6px); }
+    .spinner { width: 48px; height: 48px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .loading-text { color: var(--muted); font-size: 0.95em; }
+
+    /* Toast */
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 12px 18px; border-radius: 10px; font-size: 0.88em; font-weight: 600; display: flex; align-items: center; gap: 8px; animation: slideIn 0.3s ease; min-width: 260px; }
+    @keyframes slideIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+    .toast-success { background: var(--success); color: white; }
+    .toast-error { background: var(--danger); color: white; }
+    .toast-info { background: var(--accent); color: white; }
+
+    /* Section Headers */
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .section-header h3 { font-size: 0.9em; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 7px; }
+    .section-icon { width: 26px; height: 26px; background: var(--accent)20; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85em; }
+
+    /* AI Hint */
+    .ai-hint { background: var(--violet)10; border: 1px solid var(--violet)30; border-radius: 8px; padding: 10px 13px; margin-bottom: 14px; font-size: 0.8em; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+
+    /* Skill rating bars */
+    .skill-level { display: flex; gap: 3px; margin-top: 3px; }
+    .skill-dot { width: 10px; height: 10px; border-radius: 2px; background: var(--border); }
+    .skill-dot.filled { background: var(--accent); }
+
+    /* Color picker */
+    .color-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; }
+    .color-swatch { width: 32px; height: 32px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; }
+    .color-swatch.selected { border-color: white; transform: scale(1.1); }
+
+    /* Progress Steps */
+    .progress-steps { display: flex; gap: 0; margin-bottom: 0; }
+    .progress-step { flex: 1; text-align: center; padding: 4px 0; font-size: 0.72em; font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--border); transition: all 0.3s; }
+    .progress-step.done { color: var(--success); border-color: var(--success); }
+    .progress-step.current { color: var(--accent); border-color: var(--accent); }
+
+    @media (max-width: 1024px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { max-height: auto; position: relative; }
+      .main-panel { max-height: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay" style="display:none;">
+  <div class="spinner"></div>
+  <p class="loading-text" id="loadingText">Generating with AI...</p>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-dot">✦</div>
+        Resume Builder
+      </div>
+      <a href="/" style="color:var(--muted);font-size:0.78em;">← Home</a>
+    </div>
+
+    <!-- Progress Steps -->
+    <div class="progress-steps" id="progressSteps">
+      <div class="progress-step current" data-tab="personal">Info</div>
+      <div class="progress-step" data-tab="skills">Skills</div>
+      <div class="progress-step" data-tab="experience">Exp</div>
+      <div class="progress-step" data-tab="projects">Projects</div>
+      <div class="progress-step" data-tab="design">Design</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs" id="tabBar">
+      <button class="tab-btn active" data-tab="personal">👤 Personal</button>
+      <button class="tab-btn" data-tab="education">🎓 Education</button>
+      <button class="tab-btn" data-tab="skills">⚡ Skills</button>
+      <button class="tab-btn" data-tab="experience">💼 Experience</button>
+      <button class="tab-btn" data-tab="projects">🚀 Projects</button>
+      <button class="tab-btn" data-tab="certifications">🏆 Certs</button>
+      <button class="tab-btn" data-tab="job">📋 Job Info</button>
+      <button class="tab-btn" data-tab="design">🎨 Design</button>
+    </div>
+
+    <!-- ── Personal Tab ── -->
+    <div class="form-panel active" id="tab-personal">
+      <div class="ai-hint">✦ All fields help the AI generate better content for you</div>
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input class="form-input" id="name" placeholder="e.g. Priya Sharma" required>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="email" type="email" placeholder="you@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-input" id="phone" placeholder="+91-9876543210">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location</label>
+        <input class="form-input" id="location" placeholder="Bangalore, India">
+      </div>
+      <div class="form-group">
+        <label class="form-label">University / College</label>
+        <input class="form-input" id="university" placeholder="IIT Bangalore">
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Degree</label>
+          <input class="form-input" id="degree" placeholder="B.Tech Computer Science">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Graduation Year</label>
+          <input class="form-input" id="graduation_year" placeholder="2025">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target Role / Job Title</label>
+        <input class="form-input" id="target_role" placeholder="Full Stack Developer">
+      </div>
+      <div class="form-group">
+        <label class="form-label">GPA / CGPA <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+        <input class="form-input" id="gpa" placeholder="8.5 / 10">
+      </div>
+
+      <!-- Social Links -->
+      <div class="section-header" style="margin-top:20px;">
+        <h3><span class="section-icon">🔗</span> Social Links</h3>
+      </div>
+      <div class="form-group">
+        <label class="form-label">LinkedIn URL</label>
+        <input class="form-input" id="linkedin" placeholder="https://linkedin.com/in/username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">GitHub URL</label>
+        <input class="form-input" id="github" placeholder="https://github.com/username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Portfolio URL</label>
+        <input class="form-input" id="portfolio_url" placeholder="https://yourportfolio.com">
+      </div>
+    </div>
+
+    <!-- ── Education Tab ── -->
+    <div class="form-panel" id="tab-education">
+      <div id="educationList"></div>
+      <button class="add-btn" onclick="addEducation()">+ Add Education</button>
+    </div>
+
+    <!-- ── Skills Tab ── -->
+    <div class="form-panel" id="tab-skills">
+      <div class="ai-hint">✦ AI will suggest additional skills based on your target role</div>
+      <div class="form-group">
+        <label class="form-label">Technical Skills</label>
+        <div class="tags-container" id="skillsContainer">
+          <input class="tag-input" id="skillInput" placeholder="Type skill + Enter">
+        </div>
+        <p style="color:var(--muted);font-size:0.75em;margin-top:4px;">Press Enter or comma to add each skill</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="suggestSkills()" style="margin-bottom:14px;">
+        ✦ AI Suggest Skills
+      </button>
+      <div id="suggestedSkills" style="display:none;margin-bottom:14px;">
+        <p style="font-size:0.78em;color:var(--muted);margin-bottom:8px;">Suggested skills (click to add):</p>
+        <div id="suggestedSkillsList"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Languages</label>
+        <div class="tags-container" id="langsContainer">
+          <input class="tag-input" id="langInput" placeholder="e.g. English, Hindi">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Interests / Hobbies</label>
+        <input class="form-input" id="interests" placeholder="AI, Open Source, Photography">
+      </div>
+    </div>
+
+    <!-- ── Experience Tab ── -->
+    <div class="form-panel" id="tab-experience">
+      <div id="experienceList"></div>
+      <button class="add-btn" onclick="addExperience()">+ Add Experience</button>
+    </div>
+
+    <!-- ── Projects Tab ── -->
+    <div class="form-panel" id="tab-projects">
+      <div id="projectsList"></div>
+      <button class="add-btn" onclick="addProject()">+ Add Project</button>
+    </div>
+
+    <!-- ── Certifications Tab ── -->
+    <div class="form-panel" id="tab-certifications">
+      <div id="certificationsList"></div>
+      <button class="add-btn" onclick="addCertification()">+ Add Certification</button>
+    </div>
+
+    <!-- ── Job Info Tab ── -->
+    <div class="form-panel" id="tab-job">
+      <div class="ai-hint">✦ Fill this to generate a personalized cover letter for this specific job</div>
+      <div class="form-group">
+        <label class="form-label">Job Title</label>
+        <input class="form-input" id="job_title" placeholder="Senior Software Engineer">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Company Name</label>
+        <input class="form-input" id="job_company" placeholder="Google India">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Company Location</label>
+        <input class="form-input" id="job_location" placeholder="Hyderabad, India">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Job Description <span style="color:var(--muted);font-weight:400;">(paste for better AI matching)</span></label>
+        <textarea class="form-textarea" id="job_description" rows="5" placeholder="Paste the job description here for AI-tailored cover letter..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cover Letter Tone</label>
+        <select class="form-select" id="cl_tone">
+          <option value="professional">Professional</option>
+          <option value="enthusiastic">Enthusiastic</option>
+          <option value="formal">Formal</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ── Design Tab ── -->
+    <div class="form-panel" id="tab-design">
+      <div class="form-group">
+        <label class="form-label">Resume Template</label>
+        <select class="form-select" id="template_select">
+          <option value="modern">Modern — Two-column gradient</option>
+          <option value="classic">Classic — Traditional serif</option>
+          <option value="creative">Creative — Dark tech</option>
+          <option value="minimal">Minimal — Clean elegant</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-top:16px;">
+        <label class="form-label">Color Scheme</label>
+        <div class="color-grid" id="colorGrid">
+          <div class="color-swatch selected" style="background:linear-gradient(135deg,#1e40af,#3b82f6);" data-color="blue" title="Blue"></div>
+          <div class="color-swatch" style="background:linear-gradient(135deg,#065f46,#10b981);" data-color="green" title="Green"></div>
+          <div class="color-swatch" style="background:linear-gradient(135deg,#5b21b6,#7c3aed);" data-color="purple" title="Purple"></div>
+          <div class="color-swatch" style="background:linear-gradient(135deg,#111827,#374151);" data-color="dark" title="Dark"></div>
+          <div class="color-swatch" style="background:linear-gradient(135deg,#991b1b,#ef4444);" data-color="red" title="Red"></div>
+          <div class="color-swatch" style="background:linear-gradient(135deg,#0f766e,#14b8a6);" data-color="teal" title="Teal"></div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:16px;">
+        <label class="form-label">Portfolio Theme</label>
+        <select class="form-select" id="portfolio_theme">
+          <option value="modern">Modern Dark</option>
+          <option value="dark">Purple Dark</option>
+          <option value="creative">Creative Teal</option>
+          <option value="minimal">Minimal Light</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Sidebar Actions -->
+    <div style="padding:16px 20px;border-top:1px solid var(--border)60;display:flex;flex-direction:column;gap:8px;position:sticky;bottom:0;background:var(--surface);">
+      <button class="btn btn-primary" onclick="generateResume()" style="width:100%;justify-content:center;">
+        ✦ Generate Resume
+      </button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="generateCoverLetter()" style="justify-content:center;">
+          ✉ Cover Letter
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="generatePortfolio()" style="justify-content:center;">
+          🌐 Portfolio
+        </button>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="loadSampleData()" style="justify-content:center;color:var(--muted);">
+        📋 Load Sample Data
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN PANEL ── -->
+  <main class="main-panel">
+    <div class="main-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <h2 class="main-title">Preview</h2>
+        <div class="preview-tabs">
+          <button class="preview-tab active" data-view="resume">Resume</button>
+          <button class="preview-tab" data-view="cover">Cover Letter</button>
+          <button class="preview-tab" data-view="score">AI Score</button>
+        </div>
+      </div>
+      <div class="main-actions">
+        <div class="ai-status inactive" id="aiStatusBadge">
+          <span>●</span> AI Offline
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="copyHTML()">⎘ Copy HTML</button>
+        <button class="btn btn-success btn-sm" onclick="downloadPDF()">⬇ PDF</button>
+        <a href="/portfolio" target="_blank" class="btn btn-secondary btn-sm">🌐 Portfolio</a>
+      </div>
+    </div>
+
+    <div class="preview-area">
+      <!-- Resume View -->
+      <div id="view-resume" class="view-pane">
+        <div class="resume-frame" id="resumeFrame">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:500px;gap:16px;color:var(--muted);">
+            <div style="font-size:4em;">📄</div>
+            <h3 style="font-size:1.1em;color:var(--text);">Your Resume Will Appear Here</h3>
+            <p style="font-size:0.9em;text-align:center;max-width:360px;line-height:1.7;">
+              Fill in your details and click <strong style="color:var(--accent);">Generate Resume</strong>, or try the sample data first.
+            </p>
+            <button class="btn btn-primary" onclick="loadSampleData()">📋 Try Sample Data</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cover Letter View -->
+      <div id="view-cover" class="view-pane" style="display:none;">
+        <div class="resume-frame" id="coverLetterFrame">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:500px;gap:16px;color:var(--muted);">
+            <div style="font-size:4em;">✉️</div>
+            <h3 style="font-size:1.1em;color:var(--text);">Cover Letter Preview</h3>
+            <p style="font-size:0.9em;text-align:center;max-width:360px;line-height:1.7;">
+              Fill in Job Info and click <strong style="color:var(--accent);">Cover Letter</strong> to generate a personalized cover letter.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score View -->
+      <div id="view-score" class="view-pane" style="display:none;">
+        <div id="scoreContent">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:400px;gap:16px;color:var(--muted);">
+            <div style="font-size:4em;">📊</div>
+            <h3 style="font-size:1.1em;color:var(--text);">Resume Score & Analysis</h3>
+            <p style="font-size:0.9em;">Generate your resume first to see the ATS score</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let skills = [], langs = [], experiences = [], projects = [], certifications = [], educations = [];
+let selectedColor = 'blue';
+let currentResumeHTML = '', currentCoverHTML = '', currentPortfolioHTML = '';
+const API = '';
+
+// ── Tab Switching ──────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelectorAll('.progress-step').forEach(s => {
+      s.classList.remove('current');
+      if(s.dataset.tab === tab) s.classList.add('current');
+    });
+  });
+});
+
+// ── Preview Tab Switching ──────────────────────────────────────────────────
+document.querySelectorAll('.preview-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const view = tab.dataset.view;
+    document.querySelectorAll('.preview-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view-pane').forEach(p => p.style.display = 'none');
+    tab.classList.add('active');
+    document.getElementById('view-' + view).style.display = 'block';
+  });
+});
+
+// ── Color Picker ──────────────────────────────────────────────────────────
+document.querySelectorAll('.color-swatch').forEach(sw => {
+  sw.addEventListener('click', () => {
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+    sw.classList.add('selected');
+    selectedColor = sw.dataset.color;
+  });
+});
+
+// ── Tags Input ─────────────────────────────────────────────────────────────
+function setupTagInput(inputId, containerId, arr, placeholder) {
+  const input = document.getElementById(inputId);
+  const container = document.getElementById(containerId);
+  if (!input) return;
+  input.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ',') && input.value.trim()) {
+      e.preventDefault();
+      const val = input.value.replace(',','').trim();
+      if (val && !arr.includes(val)) {
+        arr.push(val);
+        renderTag(val, arr, container, input);
+      }
+      input.value = '';
+    }
+  });
+  container.addEventListener('click', () => input.focus());
+}
+
+function renderTag(val, arr, container, input) {
+  const tag = document.createElement('span');
+  tag.className = 'tag-item';
+  tag.innerHTML = `${val}<button onclick="removeTag('${val}',event)" title="Remove">×</button>`;
+  container.insertBefore(tag, input);
+}
+
+function removeTag(val, event) {
+  event.stopPropagation();
+  const source = event.target.closest('.tags-container');
+  if (!source) return;
+  if (source.id === 'skillsContainer') {
+    const i = skills.indexOf(val); if(i>-1) skills.splice(i,1);
+    source.querySelectorAll('.tag-item').forEach(t => { if(t.textContent.trim().startsWith(val)) t.remove(); });
+  } else if (source.id === 'langsContainer') {
+    const i = langs.indexOf(val); if(i>-1) langs.splice(i,1);
+    source.querySelectorAll('.tag-item').forEach(t => { if(t.textContent.trim().startsWith(val)) t.remove(); });
+  }
+}
+
+setupTagInput('skillInput','skillsContainer', skills);
+setupTagInput('langInput','langsContainer', langs);
+
+// ── Dynamic Sections ───────────────────────────────────────────────────────
+let eduCounter=0, expCounter=0, projCounter=0, certCounter=0;
+
+function addEducation() {
+  const id = ++eduCounter;
+  const div = document.createElement('div');
+  div.className = 'dynamic-item';
+  div.id = 'edu_' + id;
+  div.innerHTML = `
+    <div class="dynamic-item-header">
+      <span class="dynamic-item-title">🎓 Education #${id}</span>
+      <button class="remove-btn" onclick="removeItem('edu_${id}',educations,${id-1})">Remove</button>
+    </div>
+    <div class="form-group"><label class="form-label">Institution</label>
+      <input class="form-input" id="edu_inst_${id}" placeholder="IIT Bangalore"></div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Degree</label>
+        <input class="form-input" id="edu_deg_${id}" placeholder="B.Tech"></div>
+      <div class="form-group"><label class="form-label">Field</label>
+        <input class="form-input" id="edu_field_${id}" placeholder="Computer Science"></div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Start Year</label>
+        <input class="form-input" id="edu_start_${id}" placeholder="2021"></div>
+      <div class="form-group"><label class="form-label">End Year</label>
+        <input class="form-input" id="edu_end_${id}" placeholder="2025"></div>
+    </div>
+    <div class="form-group"><label class="form-label">GPA / CGPA</label>
+      <input class="form-input" id="edu_gpa_${id}" placeholder="8.5"></div>`;
+  document.getElementById('educationList').appendChild(div);
+  educations.push(id);
+}
+
+function addExperience() {
+  const id = ++expCounter;
+  const div = document.createElement('div');
+  div.className = 'dynamic-item';
+  div.id = 'exp_' + id;
+  div.innerHTML = `
+    <div class="dynamic-item-header">
+      <span class="dynamic-item-title">💼 Experience #${id}</span>
+      <button class="remove-btn" onclick="removeItem('exp_${id}',null,0)">Remove</button>
+    </div>
+    <div class="form-group"><label class="form-label">Job Title</label>
+      <input class="form-input" id="exp_title_${id}" placeholder="Software Engineer Intern"></div>
+    <div class="form-group"><label class="form-label">Company</label>
+      <input class="form-input" id="exp_company_${id}" placeholder="TechCorp India"></div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Start Date</label>
+        <input class="form-input" id="exp_start_${id}" placeholder="Jun 2023"></div>
+      <div class="form-group"><label class="form-label">End Date</label>
+        <input class="form-input" id="exp_end_${id}" placeholder="Aug 2023 / Present"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Location</label>
+      <input class="form-input" id="exp_loc_${id}" placeholder="Remote / Bangalore"></div>
+    <div class="form-group"><label class="form-label">Description (one bullet per line)</label>
+      <textarea class="form-textarea" id="exp_desc_${id}" rows="4" 
+        placeholder="Built REST APIs reducing response time by 40%&#10;Implemented CI/CD pipeline saving 2hrs/week"></textarea>
+      <button class="btn btn-secondary btn-sm" style="margin-top:6px;font-size:0.75em;" onclick="enhanceBullets(${id})">✦ AI Enhance Bullets</button>
+    </div>`;
+  document.getElementById('experienceList').appendChild(div);
+  experiences.push(id);
+}
+
+function addProject() {
+  const id = ++projCounter;
+  const div = document.createElement('div');
+  div.className = 'dynamic-item';
+  div.id = 'proj_' + id;
+  div.innerHTML = `
+    <div class="dynamic-item-header">
+      <span class="dynamic-item-title">🚀 Project #${id}</span>
+      <button class="remove-btn" onclick="removeItem('proj_${id}',null,0)">Remove</button>
+    </div>
+    <div class="form-group"><label class="form-label">Project Name</label>
+      <input class="form-input" id="proj_name_${id}" placeholder="AI Chatbot"></div>
+    <div class="form-group"><label class="form-label">Description</label>
+      <textarea class="form-textarea" id="proj_desc_${id}" rows="3" placeholder="What does it do and what problem does it solve?"></textarea></div>
+    <div class="form-group"><label class="form-label">Technologies Used (comma separated)</label>
+      <input class="form-input" id="proj_tech_${id}" placeholder="Python, FastAPI, React, MongoDB"></div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">GitHub URL</label>
+        <input class="form-input" id="proj_github_${id}" placeholder="https://github.com/..."></div>
+      <div class="form-group"><label class="form-label">Live Demo URL</label>
+        <input class="form-input" id="proj_live_${id}" placeholder="https://demo.app"></div>
+    </div>`;
+  document.getElementById('projectsList').appendChild(div);
+  projects.push(id);
+}
+
+function addCertification() {
+  const id = ++certCounter;
+  const div = document.createElement('div');
+  div.className = 'dynamic-item';
+  div.id = 'cert_' + id;
+  div.innerHTML = `
+    <div class="dynamic-item-header">
+      <span class="dynamic-item-title">🏆 Certification #${id}</span>
+      <button class="remove-btn" onclick="removeItem('cert_${id}',null,0)">Remove</button>
+    </div>
+    <div class="form-group"><label class="form-label">Certificate Name</label>
+      <input class="form-input" id="cert_name_${id}" placeholder="AWS Certified Developer"></div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Issuer</label>
+        <input class="form-input" id="cert_issuer_${id}" placeholder="Amazon Web Services"></div>
+      <div class="form-group"><label class="form-label">Date</label>
+        <input class="form-input" id="cert_date_${id}" placeholder="Dec 2023"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Credential URL</label>
+      <input class="form-input" id="cert_url_${id}" placeholder="https://aws.amazon.com/..."></div>`;
+  document.getElementById('certificationsList').appendChild(div);
+  certifications.push(id);
+}
+
+function removeItem(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+// ── Collect Form Data ─────────────────────────────────────────────────────
+function collectData() {
+  const educationData = [];
+  document.querySelectorAll('[id^="edu_inst_"]').forEach(el => {
+    const id = el.id.split('_').pop();
+    educationData.push({
+      institution: el.value,
+      degree: g(`edu_deg_${id}`),
+      field: g(`edu_field_${id}`),
+      start_year: g(`edu_start_${id}`),
+      end_year: g(`edu_end_${id}`),
+      gpa: g(`edu_gpa_${id}`) || null,
+      achievements: []
+    });
+  });
+
+  const expData = [];
+  document.querySelectorAll('[id^="exp_title_"]').forEach(el => {
+    const id = el.id.split('_').pop();
+    const descRaw = g(`exp_desc_${id}`);
+    expData.push({
+      title: el.value,
+      company: g(`exp_company_${id}`),
+      location: g(`exp_loc_${id}`),
+      start_date: g(`exp_start_${id}`),
+      end_date: g(`exp_end_${id}`),
+      current: g(`exp_end_${id}`).toLowerCase() === 'present',
+      description: descRaw ? descRaw.split('\n').map(s=>s.trim()).filter(Boolean) : []
+    });
+  });
+
+  const projData = [];
+  document.querySelectorAll('[id^="proj_name_"]').forEach(el => {
+    const id = el.id.split('_').pop();
+    const techRaw = g(`proj_tech_${id}`);
+    projData.push({
+      name: el.value,
+      description: g(`proj_desc_${id}`),
+      technologies: techRaw ? techRaw.split(',').map(s=>s.trim()).filter(Boolean) : [],
+      role: 'Developer',
+      github_url: g(`proj_github_${id}`) || null,
+      live_url: g(`proj_live_${id}`) || null,
+      highlights: []
+    });
+  });
+
+  const certData = [];
+  document.querySelectorAll('[id^="cert_name_"]').forEach(el => {
+    const id = el.id.split('_').pop();
+    certData.push({
+      name: el.value,
+      issuer: g(`cert_issuer_${id}`),
+      date: g(`cert_date_${id}`),
+      url: g(`cert_url_${id}`) || null
+    });
+  });
+
+  return {
+    name: g('name') || 'Student',
+    email: g('email'), phone: g('phone'), location: g('location'),
+    university: g('university'), degree: g('degree'),
+    graduation_year: g('graduation_year'), gpa: g('gpa') || null,
+    target_role: g('target_role'), summary: null,
+    skills: [...skills], languages: [...langs],
+    interests: g('interests'),
+    education: educationData,
+    experience: expData,
+    projects: projData,
+    certifications: certData,
+    social: {
+      linkedin: g('linkedin') || null,
+      github: g('github') || null,
+      portfolio: g('portfolio_url') || null
+    },
+    template: g('template_select') || 'modern',
+    color_scheme: selectedColor
+  };
+}
+
+function g(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+// ── Generate Resume ────────────────────────────────────────────────────────
+async function generateResume() {
+  const data = collectData();
+  if (!data.name || data.name === 'Student') { showToast('Please enter your name first', 'error'); return; }
+
+  showLoading('Generating AI-powered resume...');
+  try {
+    const res = await fetch(API + '/api/resume/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ student: data, enhance_with_ai: true, template: data.template })
+    });
+    const result = await res.json();
+    if (result.success) {
+      currentResumeHTML = result.html;
+      showResumePreview(result.html);
+      showScore(result.score);
+      switchToView('resume');
+      showToast(`Resume generated! ATS Score: ${result.score.score}/100`, 'success');
+    } else {
+      throw new Error(result.detail || 'Generation failed');
+    }
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+  } finally {
+    hideLoading();
+  }
+}
+
+// ── Generate Cover Letter ──────────────────────────────────────────────────
+async function generateCoverLetter() {
+  const data = collectData();
+  const job = {
+    title: g('job_title'), company: g('job_company'),
+    description: g('job_description'), location: g('job_location'), requirements: []
+  };
+  showLoading('Crafting personalized cover letter...');
+  try {
+    const res = await fetch(API + '/api/cover-letter/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ student: data, job, tone: g('cl_tone') || 'professional' })
+    });
+    const result = await res.json();
+    if (result.success) {
+      currentCoverHTML = result.html;
+      showCoverPreview(result.html);
+      switchToView('cover');
+      showToast(`Cover letter generated! ${result.word_count} words`, 'success');
+    }
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+  } finally {
+    hideLoading();
+  }
+}
+
+// ── Generate Portfolio ─────────────────────────────────────────────────────
+async function generatePortfolio() {
+  const data = collectData();
+  showLoading('Building your portfolio website...');
+  try {
+    const res = await fetch(API + '/api/portfolio/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ student: data, theme: g('portfolio_theme') || 'modern' })
+    });
+    const result = await res.json();
+    if (result.success) {
+      currentPortfolioHTML = result.html;
+      // Open in new tab
+      const blob = new Blob([result.html], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      showToast('Portfolio opened in new tab!', 'success');
+    }
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+  } finally {
+    hideLoading();
+  }
+}
+
+// ── AI Skill Suggestions ───────────────────────────────────────────────────
+async function suggestSkills() {
+  const role = g('target_role') || 'software developer';
+  showLoading('Getting AI skill suggestions...');
+  try {
+    const res = await fetch(API + '/api/ai/suggest-skills', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ current_skills: skills, target_role: role })
+    });
+    const result = await res.json();
+    if (result.suggestions && result.suggestions.length) {
+      const container = document.getElementById('suggestedSkillsList');
+      container.innerHTML = '';
+      result.suggestions.forEach(sk => {
+        if (!skills.includes(sk)) {
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-secondary btn-sm';
+          btn.style.cssText = 'margin:3px;font-size:0.75em;';
+          btn.textContent = '+ ' + sk;
+          btn.onclick = () => {
+            skills.push(sk);
+            const tagInput = document.getElementById('skillInput');
+            const cont = document.getElementById('skillsContainer');
+            renderTag(sk, skills, cont, tagInput);
+            btn.remove();
+          };
+          container.appendChild(btn);
+        }
+      });
+      document.getElementById('suggestedSkills').style.display = 'block';
+      showToast('AI suggested ' + result.suggestions.length + ' skills!', 'info');
+    }
+  } catch(e) {
+    showToast('Skill suggestion failed', 'error');
+  } finally {
+    hideLoading();
+  }
+}
+
+// ── Enhance Bullets ────────────────────────────────────────────────────────
+async function enhanceBullets(expId) {
+  const el = document.getElementById(`exp_desc_${expId}`);
+  const role = document.getElementById(`exp_title_${expId}`)?.value || '';
+  const bullets = el.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if (!bullets.length) { showToast('Add some bullet points first', 'error'); return; }
+  showLoading('Enhancing bullets with AI...');
+  try {
+    const res = await fetch(API + '/api/resume/enhance-bullets?role=' + encodeURIComponent(role), {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(bullets)
+    });
+    const result = await res.json();
+    if (result.enhanced_bullets) {
+      el.value = result.enhanced_bullets.join('\n');
+      showToast('Bullets enhanced!', 'success');
+    }
+  } catch(e) {
+    showToast('Enhancement failed', 'error');
+  } finally {
+    hideLoading();
+  }
+}
+
+// ── PDF Download ───────────────────────────────────────────────────────────
+async function downloadPDF() {
+  const data = collectData();
+  showLoading('Generating PDF...');
+  try {
+    const res = await fetch(API + '/api/export/resume/pdf', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ student: data, template: data.template })
+    });
+    if (res.ok) {
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = (data.name || 'Resume').replace(' ','_') + '_Resume.pdf';
+      a.click();
+      showToast('PDF downloaded!', 'success');
+    } else {
+      // Fallback: print current HTML
+      if (currentResumeHTML) {
+        const w = window.open('', '_blank');
+        w.document.write(currentResumeHTML);
+        w.document.close();
+        w.print();
+      } else {
+        showToast('Generate resume first', 'error');
+      }
+    }
+  } catch(e) {
+    if (currentResumeHTML) {
+      const w = window.open('', '_blank');
+      w.document.write(currentResumeHTML);
+      w.document.close();
+      setTimeout(() => w.print(), 500);
+    }
+  } finally {
+    hideLoading();
+  }
+}
+
+// ── Copy HTML ──────────────────────────────────────────────────────────────
+function copyHTML() {
+  const html = currentResumeHTML || currentCoverHTML;
+  if (!html) { showToast('Generate content first', 'error'); return; }
+  navigator.clipboard.writeText(html).then(() => showToast('HTML copied to clipboard!', 'success'));
+}
+
+// ── Preview Helpers ────────────────────────────────────────────────────────
+function showResumePreview(html) {
+  const frame = document.getElementById('resumeFrame');
+  const iframe = document.createElement('iframe');
+  iframe.style.cssText = 'width:100%;height:900px;border:none;';
+  frame.innerHTML = '';
+  frame.appendChild(iframe);
+  iframe.contentDocument.open();
+  iframe.contentDocument.write(html);
+  iframe.contentDocument.close();
+}
+
+function showCoverPreview(html) {
+  const frame = document.getElementById('coverLetterFrame');
+  const iframe = document.createElement('iframe');
+  iframe.style.cssText = 'width:100%;height:900px;border:none;';
+  frame.innerHTML = '';
+  frame.appendChild(iframe);
+  iframe.contentDocument.open();
+  iframe.contentDocument.write(html);
+  iframe.contentDocument.close();
+}
+
+function showScore(score) {
+  const el = document.getElementById('scoreContent');
+  const feedbackHTML = (score.feedback || []).map(f => `<div class="score-item">${f}</div>`).join('');
+  const improvHTML = (score.improvements || []).map(i => `<div class="score-item" style="color:var(--warning);">⚠ ${i}</div>`).join('');
+  el.innerHTML = `
+    <div class="score-card">
+      <div class="score-header">
+        <div>
+          <div class="score-num">${score.score}</div>
+          <div style="color:var(--muted);font-size:0.8em;margin-top:2px;">out of 100</div>
+        </div>
+        <div>
+          <div class="score-grade" style="color:${score.score>=85?'var(--success)':score.score>=70?'var(--accent)':'var(--warning)'};">Grade ${score.grade}</div>
+          <div style="font-size:0.8em;margin-top:4px;color:${score.ats_compatible?'var(--success)':'var(--warning)'};">
+            ${score.ats_compatible?'✓ ATS Compatible':'⚠ Improve ATS Score'}
+          </div>
+        </div>
+      </div>
+      <div class="score-bar"><div class="score-bar-fill" style="width:${score.score}%"></div></div>
+      <div style="margin-bottom:12px;">
+        <p style="font-size:0.8em;font-weight:700;color:var(--success);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">✅ Strengths</p>
+        ${feedbackHTML || '<div class="score-item">Add more details to get feedback</div>'}
+      </div>
+      <div>
+        <p style="font-size:0.8em;font-weight:700;color:var(--warning);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">💡 Improvements</p>
+        ${improvHTML || '<div class="score-item" style="color:var(--success);">Excellent! No major improvements needed</div>'}
+      </div>
+    </div>`;
+}
+
+function switchToView(view) {
+  document.querySelectorAll('.preview-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.view-pane').forEach(p => p.style.display = 'none');
+  document.querySelector(`[data-view="${view}"]`).classList.add('active');
+  document.getElementById('view-' + view).style.display = 'block';
+}
+
+// ── Toast Notifications ────────────────────────────────────────────────────
+function showToast(msg, type='info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  const icons = {success:'✓',error:'✗',info:'ℹ'};
+  toast.innerHTML = `<span>${icons[type]||'ℹ'}</span> ${msg}`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity='0'; toast.style.transition='opacity 0.3s'; setTimeout(()=>toast.remove(),300); }, 3500);
+}
+
+function showLoading(text='Loading...') {
+  document.getElementById('loadingText').textContent = text;
+  document.getElementById('loadingOverlay').style.display = 'flex';
+}
+function hideLoading() { document.getElementById('loadingOverlay').style.display = 'none'; }
+
+// ── Check AI Status ────────────────────────────────────────────────────────
+async function checkAIStatus() {
+  try {
+    const res = await fetch(API + '/api/ai/status');
+    const data = await res.json();
+    const badge = document.getElementById('aiStatusBadge');
+    if (data.any_ai_available) {
+      badge.className = 'ai-status active';
+      badge.innerHTML = '<span>●</span> AI Ready';
+    } else {
+      badge.className = 'ai-status inactive';
+      badge.innerHTML = '<span>●</span> AI Offline';
+    }
+  } catch(e) {}
+}
+
+// ── Load Sample Data ───────────────────────────────────────────────────────
+function loadSampleData() {
+  document.getElementById('name').value = 'Priya Sharma';
+  document.getElementById('email').value = 'priya.sharma@email.com';
+  document.getElementById('phone').value = '+91-9876543210';
+  document.getElementById('location').value = 'Bangalore, India';
+  document.getElementById('university').value = 'IIT Bangalore';
+  document.getElementById('degree').value = 'B.Tech Computer Science';
+  document.getElementById('graduation_year').value = '2025';
+  document.getElementById('target_role').value = 'Full Stack Developer';
+  document.getElementById('gpa').value = '8.7';
+  document.getElementById('linkedin').value = 'https://linkedin.com/in/priyasharma';
+  document.getElementById('github').value = 'https://github.com/priyasharma';
+  document.getElementById('interests').value = 'AI, Open Source, Web Development';
+
+  // Skills
+  const sampleSkills = ['Python','JavaScript','React','Node.js','MongoDB','FastAPI','Docker','AWS','Git'];
+  skills.length = 0;
+  const skillCont = document.getElementById('skillsContainer');
+  const skillInput = document.getElementById('skillInput');
+  skillCont.querySelectorAll('.tag-item').forEach(t=>t.remove());
+  sampleSkills.forEach(sk => {
+    skills.push(sk);
+    renderTag(sk, skills, skillCont, skillInput);
+  });
+
+  // Languages
+  const sampleLangs = ['English','Hindi'];
+  langs.length = 0;
+  const langCont = document.getElementById('langsContainer');
+  const langInput = document.getElementById('langInput');
+  langCont.querySelectorAll('.tag-item').forEach(t=>t.remove());
+  sampleLangs.forEach(l => {
+    langs.push(l);
+    renderTag(l, langs, langCont, langInput);
+  });
+
+  // Education
+  document.getElementById('educationList').innerHTML = '';
+  eduCounter = 0;
+  addEducation();
+  document.getElementById('edu_inst_1').value = 'IIT Bangalore';
+  document.getElementById('edu_deg_1').value = 'B.Tech';
+  document.getElementById('edu_field_1').value = 'Computer Science';
+  document.getElementById('edu_start_1').value = '2021';
+  document.getElementById('edu_end_1').value = '2025';
+  document.getElementById('edu_gpa_1').value = '8.7';
+
+  // Experience
+  document.getElementById('experienceList').innerHTML = '';
+  expCounter = 0;
+  addExperience();
+  document.getElementById('exp_title_1').value = 'Software Developer Intern';
+  document.getElementById('exp_company_1').value = 'TechMahindra';
+  document.getElementById('exp_start_1').value = 'May 2023';
+  document.getElementById('exp_end_1').value = 'Aug 2023';
+  document.getElementById('exp_loc_1').value = 'Bangalore';
+  document.getElementById('exp_desc_1').value = 'Built REST APIs using FastAPI reducing response time by 40%\nImplemented CI/CD pipeline using GitHub Actions saving 2 hours per week\nDeveloped React dashboard for real-time analytics with 500+ daily users';
+
+  // Projects
+  document.getElementById('projectsList').innerHTML = '';
+  projCounter = 0;
+  addProject();
+  document.getElementById('proj_name_1').value = 'AI Resume Builder';
+  document.getElementById('proj_desc_1').value = 'A web app that uses Google Gemini AI to automatically generate professional resumes, cover letters, and portfolios for students.';
+  document.getElementById('proj_tech_1').value = 'Python, FastAPI, React, MongoDB, Google Gemini';
+  document.getElementById('proj_github_1').value = 'https://github.com/priyasharma/ai-resume-builder';
+  document.getElementById('proj_live_1').value = 'https://ai-resume-builder.demo.com';
+
+  addProject();
+  document.getElementById('proj_name_2').value = 'E-Commerce Platform';
+  document.getElementById('proj_desc_2').value = 'Full-stack e-commerce with payment gateway, inventory management, and recommendation engine.';
+  document.getElementById('proj_tech_2').value = 'Node.js, React, PostgreSQL, Stripe, Redis';
+  document.getElementById('proj_github_2').value = 'https://github.com/priyasharma/ecommerce';
+
+  // Certifications
+  document.getElementById('certificationsList').innerHTML = '';
+  certCounter = 0;
+  addCertification();
+  document.getElementById('cert_name_1').value = 'AWS Certified Developer';
+  document.getElementById('cert_issuer_1').value = 'Amazon Web Services';
+  document.getElementById('cert_date_1').value = 'Oct 2023';
+
+  // Job Info
+  document.getElementById('job_title').value = 'Full Stack Developer';
+  document.getElementById('job_company').value = 'Google India';
+  document.getElementById('job_location').value = 'Hyderabad, India';
+  document.getElementById('job_description').value = 'We are looking for a Full Stack Developer with experience in Python, React, and cloud technologies to build scalable web applications.';
+
+  showToast('Sample data loaded! Click "Generate Resume" to create your resume.', 'success');
+  // Switch to personal tab
+  document.querySelector('[data-tab="personal"]').click();
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+checkAIStatus();
+
+// Read template from URL
+const urlParams = new URLSearchParams(window.location.search);
+const templateParam = urlParams.get('template');
+if (templateParam) {
+  const sel = document.getElementById('template_select');
+  if (sel) sel.value = templateParam;
+}
+</script>
+</body>
+</html>

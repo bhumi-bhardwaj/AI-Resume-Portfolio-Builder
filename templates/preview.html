@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Preview — AI Resume & Portfolio Builder</title>
+  <style>
+    :root { --bg:#0f172a; --surface:#1e293b; --card:#334155; --border:#475569; --text:#f1f5f9; --muted:#94a3b8; --accent:#3b82f6; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,'Segoe UI',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    .header { background:var(--surface); padding:14px 24px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border)80; }
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:9px 18px; border-radius:8px; font-weight:600; font-size:0.88em; cursor:pointer; transition:all 0.2s; border:none; }
+    .btn-primary { background:linear-gradient(135deg,var(--accent),#7c3aed); color:white; }
+    .btn-secondary { background:var(--card); color:var(--text); border:1px solid var(--border); }
+    .main { max-width:900px; margin:0 auto; padding:32px 24px; }
+    #previewFrame { width:100%; border:none; min-height:1000px; border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.4); }
+    .empty { display:flex; flex-direction:column; align-items:center; justify-content:center; height:600px; gap:16px; color:var(--muted); }
+  </style>
+</head>
+<body>
+<div class="header">
+  <div style="font-weight:800;">✦ Document Preview</div>
+  <div style="display:flex;gap:8px;">
+    <a href="/builder" class="btn btn-secondary">← Back to Builder</a>
+    <button class="btn btn-primary" onclick="window.print()">🖨 Print</button>
+  </div>
+</div>
+<div class="main">
+  <div class="empty" id="emptyState">
+    <div style="font-size:4em;">📄</div>
+    <h2 style="color:var(--text);">No Preview Available</h2>
+    <p>Go to the builder to generate your resume or cover letter first.</p>
+    <a href="/builder" class="btn btn-primary">Go to Builder</a>
+  </div>
+</div>
+<script>
+  const html = sessionStorage.getItem('previewHTML');
+  if (html) {
+    document.getElementById('emptyState').style.display = 'none';
+    const iframe = document.createElement('iframe');
+    iframe.id = 'previewFrame';
+    document.querySelector('.main').appendChild(iframe);
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(html);
+    iframe.contentDocument.close();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Preview — AI Resume & Portfolio Builder</title>
+  <style>
+    :root {
+      --bg:#0f172a; --surface:#1e293b; --card:#334155; --border:#475569;
+      --text:#f1f5f9; --muted:#94a3b8; --accent:#3b82f6; --violet:#7c3aed; --success:#10b981;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    .header { background:var(--surface); border-bottom:1px solid var(--border)80; padding:16px 24px;
+              display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; }
+    .logo { font-weight:800; font-size:1.0em; display:flex; align-items:center; gap:8px; color:var(--text); }
+    .logo-dot { width:28px; height:28px; background:linear-gradient(135deg,var(--accent),var(--violet));
+                border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:0.85em; }
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:9px 18px; border-radius:8px;
+           font-weight:600; font-size:0.88em; cursor:pointer; transition:all 0.2s; border:none; }
+    .btn-primary { background:linear-gradient(135deg,var(--accent),var(--violet)); color:white; }
+    .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 16px var(--accent)40; }
+    .btn-secondary { background:var(--card); color:var(--text); border:1px solid var(--border); }
+    .btn-secondary:hover { border-color:var(--accent); color:var(--accent); }
+    .container { max-width:1100px; margin:0 auto; padding:48px 24px; }
+    .theme-selector { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:40px; }
+    .theme-card { background:var(--surface); border:2px solid var(--border); border-radius:12px;
+                  padding:20px; cursor:pointer; transition:all 0.3s; text-align:center; }
+    .theme-card.active { border-color:var(--accent); background:var(--accent)10; }
+    .theme-card:hover { border-color:var(--accent)60; transform:translateY(-2px); }
+    .theme-preview { width:100%; height:100px; border-radius:8px; margin-bottom:12px; display:flex;
+                     align-items:center; justify-content:center; font-size:2em; }
+    .theme-name { font-size:0.88em; font-weight:700; }
+    .theme-desc { color:var(--muted); font-size:0.78em; margin-top:4px; }
+    .preview-wrapper { background:var(--surface); border:1px solid var(--border); border-radius:16px;
+                       overflow:hidden; box-shadow:0 16px 48px rgba(0,0,0,0.4); }
+    .preview-toolbar { background:var(--card); padding:12px 20px; display:flex; align-items:center;
+                       justify-content:space-between; border-bottom:1px solid var(--border); }
+    .browser-dots { display:flex; gap:6px; }
+    .dot { width:10px; height:10px; border-radius:50%; }
+    .address-bar { flex:1; margin:0 16px; background:var(--surface); border-radius:6px;
+                   padding:6px 12px; font-size:0.8em; color:var(--muted); }
+    #portfolioIframe { width:100%; height:800px; border:none; }
+    .empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center;
+                   height:500px; gap:16px; color:var(--muted); }
+    .loading { display:flex; flex-direction:column; align-items:center; gap:12px; padding:60px; }
+    .spinner { width:40px; height:40px; border:3px solid var(--border); border-top-color:var(--accent);
+               border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .toast-container { position:fixed; bottom:24px; right:24px; z-index:2000; }
+    .toast { padding:12px 18px; border-radius:10px; font-size:0.88em; font-weight:600; margin-top:8px;
+             display:flex; align-items:center; gap:8px; animation:slideIn 0.3s ease; }
+    @keyframes slideIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+    .toast-success { background:var(--success); color:white; }
+    .toast-info { background:var(--accent); color:white; }
+    @media(max-width:768px) { .theme-selector { grid-template-columns:repeat(2,1fr); } }
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="header">
+  <a href="/" class="logo" style="text-decoration:none;">
+    <div class="logo-dot">✦</div>
+    ResumeAI — Portfolio Preview
+  </a>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button class="btn btn-secondary" onclick="window.location.href='/builder'">← Builder</button>
+    <button class="btn btn-secondary" onclick="downloadPortfolio()" id="downloadBtn" disabled>⬇ Download HTML</button>
+    <button class="btn btn-primary" onclick="openFullscreen()" id="fullscreenBtn" disabled>↗ Full Preview</button>
+  </div>
+</div>
+
+<div class="container">
+  <div style="text-align:center;margin-bottom:40px;">
+    <h1 style="font-size:2.2em;font-weight:900;margin-bottom:8px;">Portfolio Generator</h1>
+    <p style="color:var(--muted);font-size:1.05em;">Generate a stunning portfolio website with one click — powered by AI</p>
+  </div>
+
+  <!-- Theme Selector -->
+  <div class="theme-selector">
+    <div class="theme-card active" data-theme="modern" onclick="selectTheme('modern',this)">
+      <div class="theme-preview" style="background:linear-gradient(135deg,#0f172a,#1e293b);">🌑</div>
+      <div class="theme-name">Modern Dark</div>
+      <div class="theme-desc">Blue accents, tech vibe</div>
+    </div>
+    <div class="theme-card" data-theme="dark" onclick="selectTheme('dark',this)">
+      <div class="theme-preview" style="background:linear-gradient(135deg,#09090b,#18181b);">🔮</div>
+      <div class="theme-name">Purple Dark</div>
+      <div class="theme-desc">Violet, luxury feel</div>
+    </div>
+    <div class="theme-card" data-theme="creative" onclick="selectTheme('creative',this)">
+      <div class="theme-preview" style="background:linear-gradient(135deg,#0c1a17,#134e4a);">🌿</div>
+      <div class="theme-name">Creative Teal</div>
+      <div class="theme-desc">Emerald, nature-inspired</div>
+    </div>
+    <div class="theme-card" data-theme="minimal" onclick="selectTheme('minimal',this)">
+      <div class="theme-preview" style="background:linear-gradient(135deg,#ffffff,#f9fafb);">☀️</div>
+      <div class="theme-name">Minimal Light</div>
+      <div class="theme-desc">Clean, professional</div>
+    </div>
+  </div>
+
+  <!-- Generate Button -->
+  <div style="text-align:center;margin-bottom:32px;">
+    <button class="btn btn-primary" onclick="generatePortfolio()" style="padding:14px 36px;font-size:1.0em;">
+      ✦ Generate Portfolio Website
+    </button>
+    <p style="color:var(--muted);font-size:0.82em;margin-top:8px;">Uses your data from the Resume Builder</p>
+  </div>
+
+  <!-- Preview Window -->
+  <div class="preview-wrapper">
+    <div class="preview-toolbar">
+      <div class="browser-dots">
+        <div class="dot" style="background:#ff5f57;"></div>
+        <div class="dot" style="background:#febc2e;"></div>
+        <div class="dot" style="background:#28c840;"></div>
+      </div>
+      <div class="address-bar" id="addressBar">https://yourname.portfolio.ai</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary" onclick="refreshPreview()" style="padding:5px 12px;font-size:0.78em;">↻ Refresh</button>
+      </div>
+    </div>
+    <div id="previewContainer">
+      <div class="empty-state">
+        <div style="font-size:5em;">🌐</div>
+        <h3 style="color:var(--text);font-size:1.2em;">Portfolio Preview</h3>
+        <p style="text-align:center;max-width:360px;line-height:1.7;">
+          Click <strong style="color:var(--accent);">Generate Portfolio Website</strong> to see your portfolio here.<br>
+          Uses the data you filled in the Resume Builder.
+        </p>
+        <button class="btn btn-primary" onclick="loadDemoPortfolio()">🎯 Load Demo Portfolio</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedTheme = 'modern';
+let portfolioHTML = '';
+
+function selectTheme(theme, el) {
+  document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  selectedTheme = theme;
+}
+
+async function generatePortfolio() {
+  // Try to get data from localStorage (set by builder)
+  let studentData = null;
+  try {
+    const stored = localStorage.getItem('resumeBuilderData');
+    if (stored) studentData = JSON.parse(stored);
+  } catch(e) {}
+
+  // Use demo data if nothing stored
+  if (!studentData) {
+    studentData = getDemoData();
+  }
+
+  const pc = document.getElementById('previewContainer');
+  pc.innerHTML = `<div class="loading"><div class="spinner"></div><p style="color:var(--muted);">Building your portfolio...</p></div>`;
+
+  try {
+    const res = await fetch('/api/portfolio/generate', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ student: studentData, theme: selectedTheme })
+    });
+    const data = await res.json();
+    if (data.success) {
+      portfolioHTML = data.html;
+      showPortfolioPreview(portfolioHTML, studentData.name);
+      document.getElementById('downloadBtn').disabled = false;
+      document.getElementById('fullscreenBtn').disabled = false;
+      document.getElementById('addressBar').textContent = `https://${studentData.name.toLowerCase().replace(/\s/g,'-')}.portfolio.ai`;
+      showToast('Portfolio generated!', 'success');
+    }
+  } catch(e) {
+    pc.innerHTML = `<div class="empty-state"><p style="color:#ef4444;">Error: ${e.message}</p><button class="btn btn-primary" onclick="loadDemoPortfolio()">Load Demo Instead</button></div>`;
+  }
+}
+
+function showPortfolioPreview(html, name) {
+  const pc = document.getElementById('previewContainer');
+  const iframe = document.createElement('iframe');
+  iframe.id = 'portfolioIframe';
+  iframe.style.cssText = 'width:100%;height:800px;border:none;';
+  pc.innerHTML = '';
+  pc.appendChild(iframe);
+  iframe.contentDocument.open();
+  iframe.contentDocument.write(html);
+  iframe.contentDocument.close();
+}
+
+async function loadDemoPortfolio() {
+  const studentData = getDemoData();
+  const pc = document.getElementById('previewContainer');
+  pc.innerHTML = `<div class="loading"><div class="spinner"></div><p style="color:var(--muted);">Building demo portfolio...</p></div>`;
+
+  try {
+    const res = await fetch('/api/portfolio/generate', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ student: studentData, theme: selectedTheme })
+    });
+    const data = await res.json();
+    if (data.success) {
+      portfolioHTML = data.html;
+      showPortfolioPreview(portfolioHTML, studentData.name);
+      document.getElementById('downloadBtn').disabled = false;
+      document.getElementById('fullscreenBtn').disabled = false;
+      document.getElementById('addressBar').textContent = 'https://priya-sharma.portfolio.ai';
+      showToast('Demo portfolio loaded!', 'success');
+    }
+  } catch(e) {
+    pc.innerHTML = `<div class="empty-state"><p style="color:#ef4444;">Cannot reach server. Please start the app first.</p></div>`;
+  }
+}
+
+function downloadPortfolio() {
+  if (!portfolioHTML) return;
+  const blob = new Blob([portfolioHTML], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'portfolio.html';
+  a.click();
+  showToast('Portfolio HTML downloaded!', 'success');
+}
+
+function openFullscreen() {
+  if (!portfolioHTML) return;
+  const blob = new Blob([portfolioHTML], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+}
+
+function refreshPreview() {
+  const iframe = document.getElementById('portfolioIframe');
+  if (iframe) {
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(portfolioHTML);
+    iframe.contentDocument.close();
+  }
+}
+
+function getDemoData() {
+  return {
+    name: "Priya Sharma", email: "priya.sharma@email.com", phone: "+91-9876543210",
+    location: "Bangalore, India", university: "IIT Bangalore",
+    degree: "B.Tech Computer Science", graduation_year: "2025",
+    target_role: "Full Stack Developer", summary: null, gpa: "8.7",
+    skills: ["Python","JavaScript","React","Node.js","MongoDB","FastAPI","Docker","AWS","Git","TypeScript"],
+    languages: ["English","Hindi"], interests: "AI, Open Source, Web Development",
+    education: [{ institution:"IIT Bangalore", degree:"B.Tech", field:"Computer Science",
+                  start_year:"2021", end_year:"2025", gpa:"8.7", achievements:[] }],
+    experience: [{
+      title:"Software Developer Intern", company:"TechMahindra", location:"Bangalore",
+      start_date:"May 2023", end_date:"Aug 2023", current:false,
+      description:["Built REST APIs using FastAPI reducing response time by 40%",
+                   "Implemented CI/CD pipeline using GitHub Actions",
+                   "Developed React dashboard for real-time analytics with 500+ daily users"]
+    }],
+    projects: [
+      { name:"AI Resume Builder", description:"Web app using Google Gemini AI to generate professional resumes, cover letters, and portfolios for students.",
+        technologies:["Python","FastAPI","React","MongoDB","Gemini AI"], role:"Full Stack Developer",
+        github_url:"https://github.com/priyasharma", live_url:"https://demo.app", highlights:[] },
+      { name:"E-Commerce Platform", description:"Full-stack e-commerce with payment gateway, inventory management, and ML-based recommendation engine.",
+        technologies:["Node.js","React","PostgreSQL","Stripe","Redis"], role:"Full Stack Developer",
+        github_url:"https://github.com/priyasharma/ecommerce", live_url:null, highlights:[] },
+      { name:"Smart Attendance System", description:"IoT-based attendance tracking using facial recognition, achieving 99% accuracy with real-time notifications.",
+        technologies:["Python","OpenCV","Flask","SQLite"], role:"Backend Developer",
+        github_url:"https://github.com/priyasharma/attendance", live_url:null, highlights:[] }
+    ],
+    certifications: [
+      { name:"AWS Certified Developer", issuer:"Amazon Web Services", date:"Oct 2023", url:null },
+      { name:"Google Cloud Professional", issuer:"Google", date:"Jan 2024", url:null }
+    ],
+    social: { github:"https://github.com/priyasharma", linkedin:"https://linkedin.com/in/priyasharma", portfolio:null },
+    template:"modern", color_scheme:"blue"
+  };
+}
+
+function showToast(msg, type='info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.innerHTML = (type==='success'?'✓':'ℹ') + ' ' + msg;
+  container.appendChild(toast);
+  setTimeout(()=>{toast.style.opacity='0';toast.style.transition='opacity 0.3s';setTimeout(()=>toast.remove(),300);},3000);
+}
+</script>
+</body>
+</html>

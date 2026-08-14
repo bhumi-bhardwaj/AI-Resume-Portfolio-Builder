@@ -1,0 +1,245 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Resume &amp; Portfolio Builder</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; background: #f7f8fa; color: #1f2328; font-size: 14px; line-height: 1.6; }
+  .page { max-width: 760px; margin: 0 auto; padding: 36px 28px 48px; }
+  .hero { background: linear-gradient(135deg, #1e40af 0%, #7c3aed 100%); color: white; border-radius: 12px; padding: 32px; margin-bottom: 32px; }
+  .hero h1 { font-size: 1.7em; font-weight: 900; margin-bottom: 6px; letter-spacing: -0.5px; }
+  .hero p { font-size: 0.97em; opacity: 0.85; line-height: 1.6; }
+  .badge { display: inline-block; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); padding: 3px 10px; border-radius: 12px; font-size: 0.78em; font-weight: 700; margin: 10px 4px 0 0; }
+
+  h2 { font-size: 1.0em; font-weight: 700; color: #1e40af; text-transform: uppercase; letter-spacing: 1px; margin: 28px 0 14px; padding-bottom: 6px; border-bottom: 2px solid #e5e7eb; }
+  h3 { font-size: 0.92em; font-weight: 700; color: #1f2328; margin-bottom: 4px; }
+  p, li { color: #57606a; font-size: 0.9em; line-height: 1.7; }
+  ul { padding-left: 18px; }
+  li { margin-bottom: 3px; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .card { background: white; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; }
+  .card-accent { border-top: 3px solid #3b82f6; }
+  .card-violet { border-top: 3px solid #7c3aed; }
+  .card-green { border-top: 3px solid #10b981; }
+  .icon { font-size: 1.4em; margin-bottom: 8px; display: block; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88em; }
+  th { background: #f7f8fa; color: #57606a; font-weight: 700; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 12px; text-align: left; border-bottom: 2px solid #e5e7eb; }
+  td { padding: 8px 12px; border-bottom: 1px solid #f1f3f5; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  code { background: #f7f8fa; border: 1px solid #e5e7eb; padding: 2px 6px; border-radius: 4px; font-size: 0.85em; font-family: "Courier New", monospace; color: #d73a49; }
+  .file-tree { background: #0d1117; color: #e6edf3; border-radius: 10px; padding: 18px; font-family: "Courier New", monospace; font-size: 0.82em; line-height: 1.9; }
+  .ft-dir { color: #79c0ff; }
+  .ft-file { color: #e6edf3; }
+  .ft-comment { color: #8b949e; }
+  .step { display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start; }
+  .step-num { width: 28px; height: 28px; min-width: 28px; background: linear-gradient(135deg, #1e40af, #7c3aed); border-radius: 50%; color: white; font-size: 0.82em; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 3px 10px; border-radius: 12px; font-size: 0.78em; font-weight: 600; }
+  .tag-v { background: #f5f3ff; border: 1px solid #ddd6fe; color: #5b21b6; }
+  .tag-g { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .score-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .score-bar { flex: 1; background: #e5e7eb; border-radius: 3px; height: 6px; }
+  .score-fill { height: 100%; background: linear-gradient(90deg, #1e40af, #7c3aed); border-radius: 3px; }
+  .score-label { font-size: 0.78em; color: #57606a; min-width: 90px; }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid #e5e7eb; text-align: center; color: #57606a; font-size: 0.78em; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  
+  <div class="hero">
+    <h1>✦ AI Resume &amp; Portfolio Builder</h1>
+    <p>A complete Python + FastAPI application powered by Google Gemini AI that automatically generates tailored resumes, personalized cover letters, and beautiful portfolio websites for students — helping them land internships and jobs.</p>
+    <div>
+      <span class="badge">Python 3.9+</span>
+      <span class="badge">FastAPI</span>
+      <span class="badge">Google Gemini AI</span>
+      <span class="badge">OpenAI GPT</span>
+      <span class="badge">26 Files</span>
+      <span class="badge">All Tests Passed ✓</span>
+    </div>
+  </div>
+
+  
+  <h2>Core Features</h2>
+  <div class="grid-3">
+    <div class="card card-accent">
+      <span class="icon">🤖</span>
+      <h3>AI Resume Generation</h3>
+      <p>Gemini generates ATS-optimized summaries, enhanced bullet points, and scores each resume 0–100 with grade and feedback.</p>
+    </div>
+    <div class="card card-violet">
+      <span class="icon">✉️</span>
+      <h3>Cover Letters</h3>
+      <p>Personalized letters tailored to job descriptions in 3 tones: Professional, Enthusiastic, Formal.</p>
+    </div>
+    <div class="card card-green">
+      <span class="icon">🌐</span>
+      <h3>Portfolio Website</h3>
+      <p>Full single-page portfolio with hero, projects, experience, skills, certifications, and contact form.</p>
+    </div>
+    <div class="card card-accent">
+      <span class="icon">📊</span>
+      <h3>ATS Scoring</h3>
+      <p>Analyze resume completeness across 6 dimensions: skills, experience, projects, education, summary, certifications.</p>
+    </div>
+    <div class="card card-violet">
+      <span class="icon">⚡</span>
+      <h3>Skill Suggestions</h3>
+      <p>AI recommends relevant missing skills based on current skillset and target role.</p>
+    </div>
+    <div class="card card-green">
+      <span class="icon">📄</span>
+      <h3>PDF Export</h3>
+      <p>Download print-ready PDFs via ReportLab or browser print fallback.</p>
+    </div>
+  </div>
+
+  
+  <h2>Templates &amp; Themes</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Resume Templates (4)</h3>
+      <ul style="margin-top:8px">
+        <li><strong>Modern</strong> — Two-column gradient header, sidebar skills</li>
+        <li><strong>Classic</strong> — Traditional Georgia serif typography</li>
+        <li><strong>Creative</strong> — Dark mode with tech aesthetic</li>
+        <li><strong>Minimal</strong> — Ultra-clean single column</li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag">Blue</span><span class="tag">Green</span>
+        <span class="tag-v">Purple</span><span class="tag">Dark</span>
+        <span class="tag">Red</span><span class="tag-g">Teal</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Portfolio Themes (4)</h3>
+      <ul style="margin-top:8px">
+        <li><strong>Modern Dark</strong> — Blue accents, tech feel</li>
+        <li><strong>Purple Dark</strong> — Violet luxury aesthetic</li>
+        <li><strong>Creative Teal</strong> — Emerald nature-inspired</li>
+        <li><strong>Minimal Light</strong> — Clean white professional</li>
+      </ul>
+      <p style="margin-top:10px;font-size:0.82em">All portfolio pages include: Hero, About, Skills, Projects, Experience, Certifications, Contact</p>
+    </div>
+  </div>
+
+  
+  <h2>Project Architecture</h2>
+  <div class="file-tree">
+    <span class="ft-dir">AI Resume &amp; Portfolio Builder/</span><br />
+    ├── <span class="ft-file">main.py</span>          <span class="ft-comment"># FastAPI app entry point</span><br />
+    ├── <span class="ft-file">run.py</span>           <span class="ft-comment"># Quick start script</span><br />
+    ├── <span class="ft-file">requirements.txt</span> <span class="ft-comment"># Dependencies</span><br />
+    ├── <span class="ft-file">.env.example</span>    <span class="ft-comment"># API key template</span><br />
+    ├── <span class="ft-dir">app/core/</span><br />
+    │   ├── <span class="ft-file">ai_engine.py</span>  <span class="ft-comment"># Gemini + GPT AI engine</span><br />
+    │   ├── <span class="ft-file">models.py</span>    <span class="ft-comment"># Pydantic v2 data models</span><br />
+    │   └── <span class="ft-file">config.py</span>    <span class="ft-comment"># Settings management</span><br />
+    ├── <span class="ft-dir">app/routers/</span><br />
+    │   ├── <span class="ft-file">resume.py</span>    <span class="ft-comment"># POST /api/resume/generate</span><br />
+    │   ├── <span class="ft-file">cover_letter.py</span> <span class="ft-comment"># POST /api/cover-letter/generate</span><br />
+    │   ├── <span class="ft-file">portfolio.py</span> <span class="ft-comment"># POST /api/portfolio/generate</span><br />
+    │   ├── <span class="ft-file">ai_enhance.py</span><span class="ft-comment"># POST /api/ai/suggest-skills</span><br />
+    │   └── <span class="ft-file">pdf_export.py</span><span class="ft-comment"># POST /api/export/resume/pdf</span><br />
+    ├── <span class="ft-dir">app/services/</span><br />
+    │   ├── <span class="ft-file">resume_generator.py</span>       <span class="ft-comment"># HTML resume builder</span><br />
+    │   ├── <span class="ft-file">cover_letter_generator.py</span> <span class="ft-comment"># Cover letter HTML</span><br />
+    │   └── <span class="ft-file">portfolio_generator.py</span>    <span class="ft-comment"># Full portfolio site</span><br />
+    ├── <span class="ft-dir">templates/</span><br />
+    │   ├── <span class="ft-file">index.html</span>   <span class="ft-comment"># Landing page</span><br />
+    │   ├── <span class="ft-file">builder.html</span> <span class="ft-comment"># Resume builder UI</span><br />
+    │   ├── <span class="ft-file">portfolio.html</span> <span class="ft-comment"># Portfolio preview</span><br />
+    │   └── <span class="ft-file">preview.html</span> <span class="ft-comment"># Document preview</span><br />
+    └── <span class="ft-dir">static/css/</span> <span class="ft-file">main.css</span>
+  </div>
+
+  
+  <h2>API Endpoints</h2>
+  <table>
+    <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+    <tr><td><code>POST</code></td><td><code>/api/resume/generate</code></td><td>Generate AI resume with score</td></tr>
+    <tr><td><code>POST</code></td><td><code>/api/resume/score</code></td><td>Score resume for ATS compatibility</td></tr>
+    <tr><td><code>POST</code></td><td><code>/api/resume/enhance-bullets</code></td><td>AI enhance bullet points</td></tr>
+    <tr><td><code>POST</code></td><td><code>/api/cover-letter/generate</code></td><td>Generate personalized cover letter</td></tr>
+    <tr><td><code>POST</code></td><td><code>/api/portfolio/generate</code></td><td>Generate full portfolio website</td></tr>
+    <tr><td><code>POST</code></td><td><code>/api/ai/suggest-skills</code></td><td>AI skill suggestions for target role</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/ai/status</code></td><td>Check AI service availability</td></tr>
+    <tr><td><code>POST</code></td><td><code>/api/export/resume/pdf</code></td><td>Export resume as PDF</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/docs</code></td><td>Interactive Swagger documentation</td></tr>
+  </table>
+
+  
+  <h2>AI Resume Scoring System</h2>
+  <p style="margin-bottom:14px">Scores resume across 6 dimensions giving 0–100 points with letter grade (A–D) and ATS compatibility flag.</p>
+  <div class="score-row"><span class="score-label">Skills (25pts)</span><div class="score-bar"><div class="score-fill" style="width:100%"></div></div></div>
+  <div class="score-row"><span class="score-label">Experience (25pts)</span><div class="score-bar"><div class="score-fill" style="width:100%"></div></div></div>
+  <div class="score-row"><span class="score-label">Projects (20pts)</span><div class="score-bar"><div class="score-fill" style="width:80%"></div></div></div>
+  <div class="score-row"><span class="score-label">Education (15pts)</span><div class="score-bar"><div class="score-fill" style="width:60%"></div></div></div>
+  <div class="score-row"><span class="score-label">Summary (10pts)</span><div class="score-bar"><div class="score-fill" style="width:40%"></div></div></div>
+  <div class="score-row"><span class="score-label">Certifications (5pts)</span><div class="score-bar"><div class="score-fill" style="width:20%"></div></div></div>
+
+  
+  <h2>How to Run</h2>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div><h3>Install dependencies</h3><code>pip install -r requirements.txt</code></div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div><h3>Configure AI keys</h3><p>Copy <code>.env.example</code> → <code>.env</code> and add your <strong>Google Gemini API key</strong> (free at makersuite.google.com)</p></div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div><h3>Start server</h3><code>python run.py</code>   or   <code>uvicorn main:app --reload</code></div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div><h3>Open in browser</h3><code>http://localhost:8000</code> — click "Load Sample Data" and try all features</div>
+  </div>
+
+  
+  <h2>Technology Stack</h2>
+  <table>
+    <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+    <tr><td>Backend</td><td>Python 3.9 + FastAPI</td><td>REST API, routing, Pydantic validation</td></tr>
+    <tr><td>Primary AI</td><td>Google Gemini 2.0 Flash</td><td>Resume summaries, cover letters, skill suggestions</td></tr>
+    <tr><td>Fallback AI</td><td>OpenAI GPT-3.5 Turbo</td><td>Secondary model if Gemini unavailable</td></tr>
+    <tr><td>Templates</td><td>Jinja2 + Pure HTML/CSS</td><td>Server-side rendering</td></tr>
+    <tr><td>PDF</td><td>ReportLab / Browser Print</td><td>PDF export of documents</td></tr>
+    <tr><td>Frontend</td><td>Vanilla JS + CSS</td><td>No framework dependency, fast loading</td></tr>
+    <tr><td>Validation</td><td>Pydantic v2</td><td>Type-safe request/response models</td></tr>
+  </table>
+
+  
+  <h2>Validation Results</h2>
+  <table>
+    <tr><th>Test</th><th>Result</th></tr>
+    <tr><td>Core imports (config, models, AI engine)</td><td>✅ Pass</td></tr>
+    <tr><td>Resume — Modern template</td><td>✅ Pass (4,159 chars)</td></tr>
+    <tr><td>Resume — Classic template</td><td>✅ Pass (821 chars)</td></tr>
+    <tr><td>Resume — Creative template</td><td>✅ Pass (2,717 chars)</td></tr>
+    <tr><td>Resume — Minimal template</td><td>✅ Pass (836 chars)</td></tr>
+    <tr><td>Cover Letter — Professional tone</td><td>✅ Pass</td></tr>
+    <tr><td>Cover Letter — Enthusiastic / Formal</td><td>✅ Pass</td></tr>
+    <tr><td>Portfolio — 4 themes</td><td>✅ Pass (12,170 chars each)</td></tr>
+    <tr><td>ATS Scoring engine</td><td>✅ Pass (90/100 with full data)</td></tr>
+    <tr><td>AI skill suggestions (fallback)</td><td>✅ Pass (8 suggestions)</td></tr>
+    <tr><td>FastAPI server health check</td><td>✅ Pass (HTTP 200)</td></tr>
+    <tr><td>Resume generate API (full data)</td><td>✅ Pass (Score: 90, Grade: A)</td></tr>
+    <tr><td>Cover letter API</td><td>✅ Pass (141 words)</td></tr>
+    <tr><td>Portfolio generate API</td><td>✅ Pass (12,033 chars)</td></tr>
+  </table>
+
+  <footer>
+    <p>AI Resume &amp; Portfolio Builder · Python + FastAPI + Google Gemini AI · Made with IBM Bob</p>
+  </footer>
+</div>
+</body>
+</html>
